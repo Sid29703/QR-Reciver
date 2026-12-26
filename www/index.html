@@ -6,28 +6,77 @@
 <meta name="theme-color" content="#101114">
 <title>QR Slideshow Receiver</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:18px;background:#101114;color:#f4f4f5;font:16px system-ui,sans-serif}
-h2{margin:4px 0 14px;font-size:21px}video{display:block;width:100%;background:#000;border-radius:12px;aspect-ratio:16/9;object-fit:cover}
-#status{margin:14px 0;color:#b9c0ce;min-height:24px}progress{width:100%;height:10px}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#191b21;border:1px solid #343741;border-radius:10px;padding:14px;min-height:120px;max-height:48vh;overflow:auto;font:13px/1.5 ui-monospace,monospace}
-.buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}button{border:0;border-radius:9px;padding:12px 16px;background:#e7e9ef;color:#15161a;font-weight:650;font-size:15px}
-button.secondary{background:#30343d;color:#fff}button:disabled{opacity:.4}#result{display:none}#kind{color:#aab2c2;font-size:13px;margin:8px 0}
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050505;color:#fff;font:16px system-ui,-apple-system,sans-serif}
+body{position:relative}
+#cameraScreen{position:fixed;inset:0;background:#050505;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#050505}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.64),transparent 23%,transparent 65%,rgba(0,0,0,.68))}
+.topbar{position:absolute;z-index:2;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 16px) 20px 18px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:17px;font-weight:700;letter-spacing:.2px;text-shadow:0 1px 5px #000}
+.top-hint{font-size:12px;color:#e5e7eb;opacity:.9}
+.viewfinder{position:relative;z-index:1;width:min(72vw,340px);aspect-ratio:1;border-radius:28px;pointer-events:none}
+.corner{position:absolute;width:38px;height:38px;border-color:#fff;border-style:solid;filter:drop-shadow(0 1px 3px #000)}
+.tl{top:0;left:0;border-width:4px 0 0 4px;border-radius:14px 0 0}
+.tr{top:0;right:0;border-width:4px 4px 0 0;border-radius:0 14px 0 0}
+.bl{bottom:0;left:0;border-width:0 0 4px 4px;border-radius:0 0 0 14px}
+.br{bottom:0;right:0;border-width:0 4px 4px 0;border-radius:0 0 14px 0}
+.scanline{position:absolute;left:7%;right:7%;height:2px;top:10%;background:linear-gradient(90deg,transparent,#69e4ff,transparent);box-shadow:0 0 12px #39cfff;opacity:.85;animation:scan 2.8s ease-in-out infinite}
+@keyframes scan{0%,100%{top:10%}50%{top:90%}}
+.bottom-panel{position:absolute;z-index:2;bottom:0;left:0;right:0;padding:18px 24px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+#status{font-size:14px;color:#f1f5f9;min-height:22px;text-shadow:0 1px 5px #000}
+#progress{width:min(260px,70vw);height:4px;accent-color:#fff}
+.capture-row{display:flex;align-items:center;justify-content:center;width:100%;min-height:76px}
+#capture{width:72px;height:72px;border-radius:50%;padding:0;background:rgba(255,255,255,.22);border:4px solid #fff;box-shadow:0 2px 14px #0008;display:grid;place-items:center}
+#capture:before{content:"";width:52px;height:52px;border-radius:50%;background:#fff;display:block}
+#capture:active{transform:scale(.94)}
+#capture:disabled{opacity:.45}
+.capture-label{font-size:12px;color:#e5e7eb;margin-top:-8px}
+#result{display:none;position:fixed;inset:0;z-index:5;background:#101114;padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 18px);overflow:auto}
+.result-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+h2{font-size:21px;margin:0}
+#kind{color:#aab2c2;font-size:13px;margin:8px 0 14px}
+#output{white-space:pre-wrap;overflow-wrap:anywhere;background:#191b21;border:1px solid #343741;border-radius:14px;padding:14px;min-height:160px;max-height:58vh;overflow:auto;font:13px/1.55 ui-monospace,monospace;color:#f4f4f5}
+.buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button{border:0;border-radius:12px;padding:13px 18px;background:#f4f4f5;color:#15161a;font-weight:650;font-size:15px}
+button.secondary{background:#30343d;color:#fff}
+button:disabled{opacity:.4}
+#canvas{display:none}
+@media(min-width:700px){.viewfinder{width:340px}.bottom-panel{bottom:14px}}
 </style>
 </head>
 <body>
-<h2>QR Slideshow Receiver</h2>
-<video id="video" autoplay muted playsinline></video>
-<div id="status">Starting camera…</div>
-<progress id="progress" value="0" max="1"></progress>
-<div id="result">
+<main id="cameraScreen">
+  <video id="video" autoplay muted playsinline></video>
+  <div class="shade"></div>
+  <header class="topbar">
+    <div class="brand">QR Scanner</div>
+    <div class="top-hint">MULTI-FRAME SCAN</div>
+  </header>
+  <div class="viewfinder" aria-hidden="true">
+    <i class="corner tl"></i><i class="corner tr"></i>
+    <i class="corner bl"></i><i class="corner br"></i>
+    <i class="scanline"></i>
+  </div>
+  <section class="bottom-panel">
+    <div id="status">Starting camera…</div>
+    <progress id="progress" value="0" max="1"></progress>
+    <div class="capture-row"><button id="capture" aria-label="Capture and scan frame"></button></div>
+    <div class="capture-label">Tap to capture a frame</div>
+  </section>
+</main>
+<section id="result">
+  <div class="result-head"><h2>Scan result</h2></div>
   <div id="kind"></div>
   <pre id="output"></pre>
   <div class="buttons">
-    <button id="copy">Copy</button><button id="save" class="secondary">Save</button>
+    <button id="copy">Copy</button>
+    <button id="save" class="secondary">Save</button>
     <button id="again" class="secondary">Scan again</button>
   </div>
-</div>
-<canvas id="canvas" hidden></canvas>
+</section>
+<canvas id="canvas"></canvas>
 <!-- JSQR_BUNDLE -->
 <script>
 (() => {
@@ -81,7 +130,7 @@ async function finish(){
   const labels=['text','python','json','markup','script'];
   $('kind').textContent='Type: '+(labels[kind]||'unknown ('+kind+')');
   $('output').textContent=decodedText;
-  $('result').style.display='block';video.style.display='none';$('progress').value=total;
+  $('result').style.display='block';$('cameraScreen').style.display='none';$('progress').value=total;
   status('Complete — '+total+' frames received.');stopCamera();
 }
 async function handleQR(text){
@@ -96,25 +145,54 @@ async function handleQR(text){
   status('Receiving frames: '+frames.size+'/'+total);
   if(frames.size===total&&!busy){busy=true;try{await finish();}catch(e){reset();status('Error: '+e.message);}finally{busy=false;}}
 }
+function decodeCurrentFrame(maxWidth=1920){
+  if(video.readyState<2||!video.videoWidth)return null;
+  const scale=Math.min(1,maxWidth/video.videoWidth);
+  canvas.width=Math.max(1,Math.round(video.videoWidth*scale));
+  canvas.height=Math.max(1,Math.round(video.videoHeight*scale));
+  ctx.drawImage(video,0,0,canvas.width,canvas.height);
+  const img=ctx.getImageData(0,0,canvas.width,canvas.height);
+  return window.jsQR(img.data,img.width,img.height,{inversionAttempts:'attemptBoth'});
+}
 function loop(){
   if(!scanning)return;
   if(video.readyState>=2&&video.videoWidth){
-    canvas.width=video.videoWidth;canvas.height=video.videoHeight;
-    ctx.drawImage(video,0,0,canvas.width,canvas.height);
-    const img=ctx.getImageData(0,0,canvas.width,canvas.height);
-    const code=window.jsQR(img.data,img.width,img.height,{inversionAttempts:'dontInvert'});
+    const code=decodeCurrentFrame(1600);
     if(code)handleQR(code.data);
   }
   requestAnimationFrame(loop);
 }
-async function startCamera(){
-  $('result').style.display='none';video.style.display='block';reset();decodedText='';
+async function captureFrame(){
+  if(!scanning||!video.videoWidth)return;
+  $('capture').disabled=true;
   try{
-    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
+    const code=decodeCurrentFrame(4096);
+    if(code){status('Captured QR frame — processing…');await handleQR(code.data);}
+    else status('No QR detected in this capture. Keep the code inside the frame and try again.');
+  }catch(e){status('Capture error: '+e.message);}
+  finally{$('capture').disabled=false;}
+}
+async function startCamera(){
+  $('result').style.display='none';$('cameraScreen').style.display='flex';reset();decodedText='';
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{
+      facingMode:{ideal:'environment'},
+      width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30,max:60}
+    }});
+    const track=stream.getVideoTracks()[0];
+    try{
+      const caps=track.getCapabilities?track.getCapabilities():{};
+      const advanced=[];
+      if(caps.focusMode&&caps.focusMode.includes('continuous'))advanced.push({focusMode:'continuous'});
+      if(caps.exposureMode&&caps.exposureMode.includes('continuous'))advanced.push({exposureMode:'continuous'});
+      if(caps.whiteBalanceMode&&caps.whiteBalanceMode.includes('continuous'))advanced.push({whiteBalanceMode:'continuous'});
+      if(advanced.length)await track.applyConstraints({advanced});
+    }catch(e){}
     video.srcObject=stream;await video.play();scanning=true;status('Point the rear camera at the QR frames.');requestAnimationFrame(loop);
   }catch(e){status('Camera error: '+e.message+'. Allow camera permission and reopen the app.');}
 }
 function stopCamera(){scanning=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}video.srcObject=null;}
+$('capture').onclick=captureFrame;
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(decodedText);status('Copied to clipboard.');}catch(e){status('Copy failed: '+e.message);}};
 $('save').onclick=()=>{const blob=new Blob([decodedText],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='qr-slideshow.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 $('again').onclick=startCamera;
