@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101114">
+<title>QR Slideshow Receiver</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:18px;background:#101114;color:#f4f4f5;font:16px system-ui,sans-serif}
+h2{margin:4px 0 14px;font-size:21px}video{display:block;width:100%;background:#000;border-radius:12px;aspect-ratio:16/9;object-fit:cover}
+#status{margin:14px 0;color:#b9c0ce;min-height:24px}progress{width:100%;height:10px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#191b21;border:1px solid #343741;border-radius:10px;padding:14px;min-height:120px;max-height:48vh;overflow:auto;font:13px/1.5 ui-monospace,monospace}
+.buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}button{border:0;border-radius:9px;padding:12px 16px;background:#e7e9ef;color:#15161a;font-weight:650;font-size:15px}
+button.secondary{background:#30343d;color:#fff}button:disabled{opacity:.4}#result{display:none}#kind{color:#aab2c2;font-size:13px;margin:8px 0}
+</style>
+</head>
+<body>
+<h2>QR Slideshow Receiver</h2>
+<video id="video" autoplay muted playsinline></video>
+<div id="status">Starting camera…</div>
+<progress id="progress" value="0" max="1"></progress>
+<div id="result">
+  <div id="kind"></div>
+  <pre id="output"></pre>
+  <div class="buttons">
+    <button id="copy">Copy</button><button id="save" class="secondary">Save</button>
+    <button id="again" class="secondary">Scan again</button>
+  </div>
+</div>
+<canvas id="canvas" hidden></canvas>
+<!-- JSQR_BUNDLE -->
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const video=$('video'), canvas=$('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});
+let stream=null, scanning=false, session=null, total=0, frames=new Map(), busy=false, decodedText='';
+const alphabet='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
+function status(s){$('status').textContent=s}
+function reset(){session=null;total=0;frames.clear();$('progress').value=0;$('progress').max=1}
+function base45(s){
+  const out=[];
+  for(let i=0;i<s.length;){
+    const remain=s.length-i;
+    if(remain>=3){
+      const c=alphabet.indexOf(s[i]),d=alphabet.indexOf(s[i+1]),e=alphabet.indexOf(s[i+2]);
+      if(c<0||d<0||e<0) throw Error('Invalid Base45 character');
+      const n=c+45*d+2025*e;if(n>65535)throw Error('Invalid Base45 group');
+      out.push((n>>8)&255,n&255);i+=3;
+    }else if(remain===2){
+      const c=alphabet.indexOf(s[i]),d=alphabet.indexOf(s[i+1]);
+      if(c<0||d<0)throw Error('Invalid Base45 character');
+      const n=c+45*d;if(n>255)throw Error('Invalid Base45 tail');
+      out.push(n);i+=2;
+    }else throw Error('Invalid Base45 length');
+  }
+  return new Uint8Array(out);
+}
+function crc32(bytes){
+  let crc=0xffffffff;
+  for(const b of bytes){crc^=b;for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}
+  return (crc^0xffffffff)>>>0;
+}
+function readU32(b,o){return ((b[o]*0x1000000)+(b[o+1]<<16)+(b[o+2]<<8)+b[o+3])>>>0}
+async function inflateRaw(bytes){
+  if(!('DecompressionStream' in window))throw Error('This Android WebView does not support raw deflate');
+  const ds=new DecompressionStream('deflate-raw');
+  const writer=ds.writable.getWriter();writer.write(bytes);writer.close();
+  return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+}
+async function finish(){
+  const chunks=[];for(let i=0;i<total;i++){if(!frames.has(i))throw Error('Missing frame '+i);chunks.push(frames.get(i));}
+  const length=chunks.reduce((n,c)=>n+c.length,0), joined=new Uint8Array(length);
+  let p=0;for(const c of chunks){joined.set(c,p);p+=c.length;}
+  if(joined.length<5)throw Error('Container is too short');
+  const kind=joined[0]>>2,codec=joined[0]&3,expected=readU32(joined,1);
+  if(codec!==0&&codec!==1)throw Error('Unsupported codec '+codec);
+  let body=joined.slice(5);if(codec===1)body=await inflateRaw(body);
+  if(crc32(body)!==expected)throw Error('CRC32 verification failed');
+  decodedText=new TextDecoder('utf-8',{fatal:true}).decode(body);
+  const labels=['text','python','json','markup','script'];
+  $('kind').textContent='Type: '+(labels[kind]||'unknown ('+kind+')');
+  $('output').textContent=decodedText;
+  $('result').style.display='block';video.style.display='none';$('progress').value=total;
+  status('Complete — '+total+' frames received.');stopCamera();
+}
+async function handleQR(text){
+  let bytes;try{bytes=base45(text);}catch(e){return;}
+  if(bytes.length<4||bytes[0]!==0x51)return;
+  const sid=bytes[1],idx=bytes[2],count=bytes[3];
+  if(!count||idx>=count)return;
+  if(session!==sid){session=sid;total=count;frames.clear();}
+  if(count!==total)return;
+  if(!frames.has(idx))frames.set(idx,bytes.slice(4));
+  $('progress').max=total;$('progress').value=frames.size;
+  status('Receiving frames: '+frames.size+'/'+total);
+  if(frames.size===total&&!busy){busy=true;try{await finish();}catch(e){reset();status('Error: '+e.message);}finally{busy=false;}}
+}
+function loop(){
+  if(!scanning)return;
+  if(video.readyState>=2&&video.videoWidth){
+    canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+    ctx.drawImage(video,0,0,canvas.width,canvas.height);
+    const img=ctx.getImageData(0,0,canvas.width,canvas.height);
+    const code=window.jsQR(img.data,img.width,img.height,{inversionAttempts:'dontInvert'});
+    if(code)handleQR(code.data);
+  }
+  requestAnimationFrame(loop);
+}
+async function startCamera(){
+  $('result').style.display='none';video.style.display='block';reset();decodedText='';
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
+    video.srcObject=stream;await video.play();scanning=true;status('Point the rear camera at the QR frames.');requestAnimationFrame(loop);
+  }catch(e){status('Camera error: '+e.message+'. Allow camera permission and reopen the app.');}
+}
+function stopCamera(){scanning=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}video.srcObject=null;}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(decodedText);status('Copied to clipboard.');}catch(e){status('Copy failed: '+e.message);}};
+$('save').onclick=()=>{const blob=new Blob([decodedText],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='qr-slideshow.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('again').onclick=startCamera;
+window.addEventListener('pagehide',stopCamera);
+startCamera();
+})();
+</script>
+</body></html>
