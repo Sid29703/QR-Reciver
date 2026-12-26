@@ -8,39 +8,40 @@
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050505;color:#fff;font:16px system-ui,-apple-system,sans-serif}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b12;color:#f8fafc;font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 body{position:relative}
-#cameraScreen{position:fixed;inset:0;background:#050505;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
-#video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#050505}
-.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.64),transparent 23%,transparent 65%,rgba(0,0,0,.68))}
-.topbar{position:absolute;z-index:2;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 16px) 20px 18px;display:flex;align-items:center;justify-content:space-between}
-.brand{font-size:17px;font-weight:700;letter-spacing:.2px;text-shadow:0 1px 5px #000}
-.top-hint{font-size:12px;color:#e5e7eb;opacity:.9}
-.viewfinder{position:relative;z-index:1;width:min(72vw,340px);aspect-ratio:1;border-radius:28px;pointer-events:none}
-.corner{position:absolute;width:38px;height:38px;border-color:#fff;border-style:solid;filter:drop-shadow(0 1px 3px #000)}
+#cameraScreen{position:fixed;inset:0;background:#080b12;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#080b12}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(3,7,18,.78),transparent 28%,transparent 58%,rgba(3,7,18,.88))}
+.topbar{position:absolute;z-index:2;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 18px) 22px 16px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:18px;font-weight:750;letter-spacing:-.3px}
+.top-hint{font-size:10px;font-weight:750;letter-spacing:1.3px;color:#cbd5e1;background:#ffffff18;border:1px solid #ffffff24;border-radius:30px;padding:7px 10px}
+.viewfinder{position:relative;z-index:1;width:min(76vw,330px);aspect-ratio:1;border-radius:30px;pointer-events:none;box-shadow:0 0 0 999px #00000016}
+.corner{position:absolute;width:38px;height:38px;border-color:#7de6ff;border-style:solid;filter:drop-shadow(0 1px 5px #000)}
 .tl{top:0;left:0;border-width:4px 0 0 4px;border-radius:14px 0 0}
 .tr{top:0;right:0;border-width:4px 4px 0 0;border-radius:0 14px 0 0}
 .bl{bottom:0;left:0;border-width:0 0 4px 4px;border-radius:0 0 0 14px}
 .br{bottom:0;right:0;border-width:0 4px 4px 0;border-radius:0 0 14px 0}
-.scanline{position:absolute;left:7%;right:7%;height:2px;top:10%;background:linear-gradient(90deg,transparent,#69e4ff,transparent);box-shadow:0 0 12px #39cfff;opacity:.85;animation:scan 2.8s ease-in-out infinite}
+.scanline{position:absolute;left:8%;right:8%;height:2px;top:10%;background:linear-gradient(90deg,transparent,#7de6ff,transparent);box-shadow:0 0 14px #39cfff;opacity:.9;animation:scan 2.8s ease-in-out infinite}
 @keyframes scan{0%,100%{top:10%}50%{top:90%}}
-.bottom-panel{position:absolute;z-index:2;bottom:0;left:0;right:0;padding:18px 24px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
-#status{font-size:14px;color:#f1f5f9;min-height:22px;text-shadow:0 1px 5px #000}
-#progress{width:min(260px,70vw);height:4px;accent-color:#fff}
-.capture-row{display:flex;align-items:center;justify-content:center;width:100%;min-height:76px}
-#capture{width:72px;height:72px;border-radius:50%;padding:0;background:rgba(255,255,255,.22);border:4px solid #fff;box-shadow:0 2px 14px #0008;display:grid;place-items:center}
-#capture:before{content:"";width:52px;height:52px;border-radius:50%;background:#fff;display:block}
-#capture:active{transform:scale(.94)}
-#capture:disabled{opacity:.45}
-.capture-label{font-size:12px;color:#e5e7eb;margin-top:-8px}
-#result{display:none;position:fixed;inset:0;z-index:5;background:#101114;padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 18px);overflow:auto}
-.result-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-h2{font-size:21px;margin:0}
-#kind{color:#aab2c2;font-size:13px;margin:8px 0 14px}
-#output{white-space:pre-wrap;overflow-wrap:anywhere;background:#191b21;border:1px solid #343741;border-radius:14px;padding:14px;min-height:160px;max-height:58vh;overflow:auto;font:13px/1.55 ui-monospace,monospace;color:#f4f4f5}
-.buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-button{border:0;border-radius:12px;padding:13px 18px;background:#f4f4f5;color:#15161a;font-weight:650;font-size:15px}
-button.secondary{background:#30343d;color:#fff}
+.bottom-panel{position:absolute;z-index:2;bottom:0;left:0;right:0;padding:20px 24px calc(env(safe-area-inset-bottom) + 28px);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+#status{font-size:14px;color:#e2e8f0;min-height:42px;max-width:320px;text-shadow:0 1px 5px #000;display:flex;align-items:center;justify-content:center}
+#progress{width:min(280px,75vw);height:5px;accent-color:#7de6ff}
+.capture-row{display:flex;align-items:center;justify-content:center;width:100%;min-height:78px}
+#capture{width:76px;height:76px;border-radius:50%;padding:0;background:#ffffff24;border:4px solid #fff;box-shadow:0 4px 24px #0008;display:grid;place-items:center;touch-action:manipulation}
+#capture:before{content:"";width:56px;height:56px;border-radius:50%;background:#fff;display:block;transition:transform .12s}
+#capture:active:before{transform:scale(.88)}
+#capture:disabled{opacity:.5}
+.capture-label{font-size:12px;color:#cbd5e1;margin-top:-8px}
+#result{display:none;position:fixed;inset:0;z-index:5;background:radial-gradient(ellipse at top,#172438,#080b12 65%);padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 20px);overflow:auto}
+.result-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+h2{font-size:25px;letter-spacing:-.7px;margin:0}
+#kind{color:#9fb2c9;font-size:13px;margin:8px 0 18px}
+#output{white-space:pre-wrap;overflow-wrap:anywhere;background:#111a28;border:1px solid #26364a;border-radius:18px;padding:17px;min-height:150px;max-height:58vh;overflow:auto;font:13px/1.65 ui-monospace,SFMono-Regular,monospace;color:#f1f5f9}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+button{border:0;border-radius:14px;padding:14px 18px;background:#dff8ff;color:#07111b;font-weight:750;font-size:15px;touch-action:manipulation}
+button.secondary{background:#263548;color:#f8fafc}
+#again{grid-column:1/-1;background:#2563eb;color:#fff}
 button:disabled{opacity:.4}
 #canvas{display:none}
 @media(min-width:700px){.viewfinder{width:340px}.bottom-panel{bottom:14px}}
@@ -63,7 +64,8 @@ button:disabled{opacity:.4}
     <div id="status">Starting camera…</div>
     <progress id="progress" value="0" max="1"></progress>
     <div class="capture-row"><button id="capture" aria-label="Capture and scan frame"></button></div>
-    <div class="capture-label">Tap to capture a frame</div>
+    <div class="capture-label">Scanning is automatic · tap the shutter to scan now</div>
+    <button id="retry" class="secondary" style="padding:9px 15px;font-size:13px">Restart camera</button>
   </section>
 </main>
 <section id="result">
@@ -117,8 +119,17 @@ async function inflateRaw(bytes){
   const writer=ds.writable.getWriter();writer.write(bytes);writer.close();
   return new Uint8Array(await new Response(ds.readable).arrayBuffer());
 }
+function showResult(text,kindLabel){
+  decodedText=text;
+  $('kind').textContent=kindLabel;
+  $('output').textContent=text;
+  $('result').style.display='block';
+  $('cameraScreen').style.display='none';
+  stopCamera();
+}
 async function finish(){
-  const chunks=[];for(let i=0;i<total;i++){if(!frames.has(i))throw Error('Missing frame '+i);chunks.push(frames.get(i));}
+  const chunks=[];
+  for(let i=0;i<total;i++){if(!frames.has(i))throw Error('Missing frame '+i);chunks.push(frames.get(i));}
   const length=chunks.reduce((n,c)=>n+c.length,0), joined=new Uint8Array(length);
   let p=0;for(const c of chunks){joined.set(c,p);p+=c.length;}
   if(joined.length<5)throw Error('Container is too short');
@@ -126,24 +137,28 @@ async function finish(){
   if(codec!==0&&codec!==1)throw Error('Unsupported codec '+codec);
   let body=joined.slice(5);if(codec===1)body=await inflateRaw(body);
   if(crc32(body)!==expected)throw Error('CRC32 verification failed');
-  decodedText=new TextDecoder('utf-8',{fatal:true}).decode(body);
+  const decoded=new TextDecoder('utf-8',{fatal:true}).decode(body);
   const labels=['text','python','json','markup','script'];
-  $('kind').textContent='Type: '+(labels[kind]||'unknown ('+kind+')');
-  $('output').textContent=decodedText;
-  $('result').style.display='block';$('cameraScreen').style.display='none';$('progress').value=total;
-  status('Complete — '+total+' frames received.');stopCamera();
+  showResult(decoded,'Received slideshow · '+(labels[kind]||'unknown type '+kind)+' · '+total+' frames');
 }
 async function handleQR(text){
-  let bytes;try{bytes=base45(text);}catch(e){return;}
-  if(bytes.length<4||bytes[0]!==0x51)return;
+  // Ordinary QR codes should be useful too, rather than being silently discarded.
+  let bytes;
+  try{bytes=base45(text);}catch(e){showResult(text,'Standard QR code');return;}
+  if(bytes.length<4||bytes[0]!==0x51){showResult(text,'Standard QR code');return;}
   const sid=bytes[1],idx=bytes[2],count=bytes[3];
-  if(!count||idx>=count)return;
+  if(!count||idx>=count){showResult(text,'QR code (unrecognized frame format)');return;}
   if(session!==sid){session=sid;total=count;frames.clear();}
   if(count!==total)return;
   if(!frames.has(idx))frames.set(idx,bytes.slice(4));
   $('progress').max=total;$('progress').value=frames.size;
-  status('Receiving frames: '+frames.size+'/'+total);
-  if(frames.size===total&&!busy){busy=true;try{await finish();}catch(e){reset();status('Error: '+e.message);}finally{busy=false;}}
+  status('Receiving QR frames · '+frames.size+' of '+total);
+  if(frames.size===total&&!busy){
+    busy=true;
+    try{await finish();}
+    catch(e){reset();status('Could not assemble scan: '+e.message+'. Scan the frames again.');}
+    finally{busy=false;}
+  }
 }
 function decodeCurrentFrame(maxWidth=1920){
   if(video.readyState<2||!video.videoWidth)return null;
@@ -154,30 +169,39 @@ function decodeCurrentFrame(maxWidth=1920){
   const img=ctx.getImageData(0,0,canvas.width,canvas.height);
   return window.jsQR(img.data,img.width,img.height,{inversionAttempts:'attemptBoth'});
 }
-function loop(){
+let lastAutoScan=0, autoScanBusy=false;
+function loop(timestamp){
   if(!scanning)return;
-  if(video.readyState>=2&&video.videoWidth){
-    const code=decodeCurrentFrame(1600);
-    if(code)handleQR(code.data);
+  if(timestamp-lastAutoScan>180&&!autoScanBusy&&video.readyState>=2&&video.videoWidth){
+    lastAutoScan=timestamp;
+    autoScanBusy=true;
+    try{
+      const code=decodeCurrentFrame(1280);
+      if(code)handleQR(code.data);
+    }catch(e){status('Scanner error: '+e.message);}
+    finally{autoScanBusy=false;}
   }
   requestAnimationFrame(loop);
 }
 async function captureFrame(){
-  if(!scanning||!video.videoWidth)return;
+  if(!scanning){status('Camera is not ready yet. Please wait a moment.');return;}
+  if(!video.videoWidth){status('Camera is warming up. Try again in a moment.');return;}
   $('capture').disabled=true;
   try{
-    const code=decodeCurrentFrame(4096);
-    if(code){status('Captured QR frame — processing…');await handleQR(code.data);}
-    else status('No QR detected in this capture. Keep the code inside the frame and try again.');
-  }catch(e){status('Capture error: '+e.message);}
-  finally{$('capture').disabled=false;}
+    const code=decodeCurrentFrame(1920);
+    if(code){status('QR detected · processing…');await handleQR(code.data);}
+    else status('No QR detected. Move closer, hold steady, and keep the whole code inside the corners.');
+  }catch(e){status('Capture failed: '+e.message);}
+  finally{if(scanning)$('capture').disabled=false;}
 }
 async function startCamera(){
+  stopCamera();
+  $('capture').disabled=true;
   $('result').style.display='none';$('cameraScreen').style.display='flex';reset();decodedText='';
   try{
     stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{
       facingMode:{ideal:'environment'},
-      width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30,max:60}
+      width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,max:30}
     }});
     const track=stream.getVideoTracks()[0];
     try{
@@ -188,11 +212,12 @@ async function startCamera(){
       if(caps.whiteBalanceMode&&caps.whiteBalanceMode.includes('continuous'))advanced.push({whiteBalanceMode:'continuous'});
       if(advanced.length)await track.applyConstraints({advanced});
     }catch(e){}
-    video.srcObject=stream;await video.play();scanning=true;status('Point the rear camera at the QR frames.');requestAnimationFrame(loop);
-  }catch(e){status('Camera error: '+e.message+'. Allow camera permission and reopen the app.');}
+    video.srcObject=stream;await video.play();scanning=true;$('capture').disabled=false;status('Hold a QR code inside the corners. Scanning automatically…');requestAnimationFrame(loop);
+  }catch(e){$('capture').disabled=true;status('Camera error: '+e.message+'. Check camera permission in Android Settings, then tap Scan again.');}
 }
 function stopCamera(){scanning=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}video.srcObject=null;}
 $('capture').onclick=captureFrame;
+$('retry').onclick=startCamera;
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(decodedText);status('Copied to clipboard.');}catch(e){status('Copy failed: '+e.message);}};
 $('save').onclick=()=>{const blob=new Blob([decodedText],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='qr-slideshow.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 $('again').onclick=startCamera;
