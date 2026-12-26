@@ -11,7 +11,7 @@
 7. Wait for the run to finish (green check), open it, scroll to **Artifacts**, and download `qr-slideshow-receiver-apk`.
 8. Extract that downloaded artifact ZIP; install `app-debug.apk`. If Android asks, allow your browser/files app to install unknown apps.
 
-The app requests camera permission at runtime. It works offline after installation; camera scanning, QR decoding, CRC checking, copy, and save are all local. GitHub is used only to build and deliver the APK.
+The app requests camera permission at runtime. It scans continuously without requiring the shutter button; the shutter is also available for a manual scan. Ordinary QR codes are shown immediately. Slideshow QR frames are collected automatically and assembled when every frame has arrived. QR decoding, CRC checking, copy, and save are local. GitHub is used only to build and deliver the APK.
 
 ## Local build commands (Node 22 + Android SDK required)
 
